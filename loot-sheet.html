@@ -741,11 +741,11 @@ function startEdit(td, span, item, colKey, colNum, placeholder) {
   input.value       = current;
   input.placeholder = placeholder;
 
-  td.replaceChild(input, span);
+  span.replaceWith(input);
   input.focus();
   input.select();
 
-  let committed = false; // guard: prevent blur + Enter both firing commit
+  let committed = false;
 
   function commit() {
     if (committed) return;
@@ -755,7 +755,9 @@ function startEdit(td, span, item, colKey, colNum, placeholder) {
     item[colKey] = newVal;
 
     const newSpan = document.createElement('span');
-    newSpan.className = 'editable-cell' + (newVal ? '' : ' empty') + (newVal === 'Fuck you, Silent' && colKey === 'notes' ? ' spicy' : '');
+    newSpan.className = 'editable-cell'
+      + (newVal ? '' : ' empty')
+      + (newVal === 'Fuck you, Silent' && colKey === 'notes' ? ' spicy' : '');
     newSpan.setAttribute('data-placeholder', placeholder);
     newSpan.textContent = newVal;
     newSpan.addEventListener('click', function(e) {
@@ -763,7 +765,8 @@ function startEdit(td, span, item, colKey, colNum, placeholder) {
       startEdit(td, newSpan, item, colKey, colNum, placeholder);
     });
 
-    td.replaceChild(newSpan, input);
+    // replaceWith operates on the input itself — safe even if DOM shifted
+    input.replaceWith(newSpan);
 
     if (newVal !== current) {
       saveCell(item.row, colNum, newVal, td);
@@ -773,7 +776,7 @@ function startEdit(td, span, item, colKey, colNum, placeholder) {
   function cancel() {
     if (committed) return;
     committed = true;
-    td.replaceChild(span, input);
+    input.replaceWith(span);
   }
 
   input.addEventListener('keydown', function(e) {
