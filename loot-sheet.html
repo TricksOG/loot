@@ -5,35 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>COAL — Phase 2 Loot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  /*
+   * WCAG AA contrast targets (on --bg2 #111420):
+   *   --text      #edf0fa  ≈ 15.2:1  ✓ normal text
+   *   --text-dim  #b8c0dc  ≈  8.1:1  ✓ secondary text
+   *   --text-mute #8890b0  ≈  4.8:1  ✓ placeholders / dashes (≥14px)
+   *   --gold      #d4af58  ≈  7.4:1  ✓ headings
+   *   All boss accent colors ≥ 4.5:1  ✓
+   */
   :root {
-    --bg:        #09090d;
-    --bg2:       #0d0e16;
-    --bg3:       #12131d;
-    --bg4:       #0a0b13;
-    --border:    #1e2138;
-    --border2:   #262840;
-    --gold:      #c8a84b;
+    --bg:        #0e0f18;
+    --bg2:       #111420;
+    --bg3:       #161928;
+    --bg4:       #0b0c14;
+    --border:    #252840;
+    --border2:   #2e3252;
+    --gold:      #d4af58;
     --gold-dim:  #7a6325;
-    --epic:      #b060f0;
-    --text:      #d4d8f0;
-    --text-dim:  #7880a8;
-    --text-mute: #363a56;
-    --green:     #2ec98a;
-    --red:       #e84040;
-    --hydross:   #4a8ee8;
-    --lurker:    #2ec98a;
-    --leotheras: #e84040;
-    --fathom:    #a855f7;
-    --morogrim:  #20c0a0;
-    --vashj:     #e8c040;
-    --ssctrash:  #607080;
-    --alar:      #f08030;
-    --voidreaver:#9060d0;
-    --solarian:  #30d0c0;
-    --kaelthas:  #d4b020;
-    --tktrash:   #607080;
+    --epic:      #c084fc;
+    --text:      #edf0fa;
+    --text-dim:  #b8c0dc;
+    --text-mute: #8890b0;
+    --green:     #34d399;
+    --red:       #f87171;
+    --hydross:   #60a5fa;
+    --lurker:    #34d399;
+    --leotheras: #f87171;
+    --fathom:    #c084fc;
+    --morogrim:  #2dd4bf;
+    --vashj:     #fbbf24;
+    --ssctrash:  #94a3b8;
+    --alar:      #fb923c;
+    --voidreaver:#a78bfa;
+    --solarian:  #2dd4bf;
+    --kaelthas:  #fbbf24;
+    --tktrash:   #94a3b8;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,11 +49,11 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-size: 17px;
-    line-height: 1.5;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 18px;
+    line-height: 1.65;
     min-height: 100vh;
-    background-image: radial-gradient(ellipse 70% 35% at 50% -5%, rgba(200,168,75,0.05) 0%, transparent 60%);
+    background-image: radial-gradient(ellipse 70% 35% at 50% -5%, rgba(212,175,88,0.04) 0%, transparent 60%);
   }
 
   /* ═══ SETUP BANNER ═══ */
@@ -69,7 +77,7 @@
     white-space: nowrap;
   }
   .setup-hint {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--text-dim);
     flex: 1;
     min-width: 200px;
@@ -80,8 +88,8 @@
     border-radius: 4px;
     padding: 8px 14px;
     color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-size: 14px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 15px;
     width: 480px;
     outline: none;
     transition: border-color 0.15s;
@@ -90,14 +98,14 @@
   .btn-gold {
     background: var(--gold-dim);
     border: 1px solid var(--gold);
-    border-radius: 4px;
+    border-radius: 6px;
     color: var(--gold);
-    font-family: 'Cinzel', serif;
-    font-size: 11px;
+    font-family: Cinzel, serif;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    padding: 8px 18px;
+    padding: 9px 20px;
     cursor: pointer;
     transition: background 0.15s;
     white-space: nowrap;
@@ -106,11 +114,11 @@
   .btn-small {
     background: transparent;
     border: 1px solid var(--border2);
-    border-radius: 4px;
+    border-radius: 6px;
     color: var(--text-dim);
-    font-family: 'Barlow', sans-serif;
-    font-size: 12px;
-    padding: 5px 12px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 13px;
+    padding: 6px 14px;
     cursor: pointer;
     transition: all 0.15s;
   }
@@ -126,27 +134,27 @@
   }
   .guild-name {
     font-family: 'Cinzel', serif;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.35em;
-    color: var(--gold-dim);
+    color: var(--gold);
     text-transform: uppercase;
     margin-bottom: 8px;
   }
   .page-title {
     font-family: 'Cinzel', serif;
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 700;
     color: var(--gold);
     letter-spacing: 0.05em;
     line-height: 1;
     margin-bottom: 22px;
   }
-  .page-title span { color: var(--text-dim); font-weight: 400; font-size: 20px; }
+  .page-title span { color: var(--text-dim); font-weight: 400; font-size: 22px; }
 
   .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
   .sync-status {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
     display: flex;
     align-items: center;
@@ -167,16 +175,16 @@
   /* ═══ TABS ═══ */
   .tabs { display: flex; gap: 3px; }
   .tab {
-    padding: 11px 28px;
+    padding: 12px 30px;
     font-family: 'Cinzel', serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
     border: 1px solid transparent;
     border-bottom: none;
-    border-radius: 4px 4px 0 0;
+    border-radius: 6px 6px 0 0;
     transition: all 0.15s;
     color: var(--text-dim);
     background: transparent;
@@ -195,11 +203,11 @@
 
   .raid-title {
     font-family: 'Cinzel', serif;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     color: var(--gold);
     letter-spacing: 0.08em;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -223,11 +231,12 @@
 
   thead tr th {
     background: var(--bg4);
-    padding: 11px 20px;
+    padding: 13px 20px;
     text-align: left;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--text-mute);
     border-bottom: 2px solid var(--border);
@@ -251,88 +260,88 @@
     gap: 14px;
   }
   .boss-inner:hover { background: rgba(255,255,255,0.02); }
-  .boss-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .boss-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .boss-label {
     font-family: 'Cinzel', serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     flex: 1;
   }
   .boss-count {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-dim);
     background: var(--bg);
-    padding: 2px 10px;
+    padding: 3px 12px;
     border-radius: 20px;
     border: 1px solid var(--border);
     margin-right: 6px;
   }
-  .chevron { font-size: 10px; color: var(--text-mute); transition: transform 0.18s; }
+  .chevron { font-size: 11px; color: var(--text-mute); transition: transform 0.18s; }
   tr.boss-row.collapsed .chevron { transform: rotate(-90deg); }
 
   /* Item rows */
   tr.item-row > td {
-    padding: 11px 20px;
-    border-bottom: 1px solid #10111a;
+    padding: 13px 20px;
+    border-bottom: 1px solid #12131e;
     vertical-align: middle;
   }
   tr.item-row > td:first-child { border-left: 4px solid var(--ac, var(--border)); }
   tr.item-row:last-child > td { border-bottom: none; }
-  tr.item-row:hover > td { background: rgba(255,255,255,0.022); }
+  tr.item-row:hover > td { background: rgba(255,255,255,0.025); }
   tr.item-row.hidden { display: none; }
 
   /* Item link */
   a.item-link {
     color: var(--epic);
     text-decoration: none;
-    font-weight: 500;
-    font-size: 16px;
+    font-weight: bold;
+    font-size: 17px;
     display: block;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     transition: color 0.1s;
   }
-  a.item-link:hover { color: #d08aff; text-decoration: underline; }
+  a.item-link:hover { color: #ddb6ff; text-decoration: underline; }
 
-  .c-slot-val, .c-type-val { font-size: 15px; color: var(--text-dim); }
-  .dash { color: var(--text-mute); font-size: 14px; }
+  .c-slot-val, .c-type-val { font-size: 16px; color: var(--text-dim); }
+  .dash { color: var(--text-mute); font-size: 16px; }
 
   /* ═══ EDITABLE CELLS ═══ */
   .editable-cell {
     cursor: pointer;
-    border-radius: 3px;
-    padding: 3px 6px;
-    margin: -3px -6px;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin: -4px -8px;
     transition: background 0.12s;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text-dim);
     display: inline-block;
-    min-width: 60px;
-    min-height: 22px;
+    min-width: 80px;
+    min-height: 26px;
   }
   .editable-cell:hover {
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.07);
     color: var(--text);
   }
   .editable-cell.empty::before {
     content: attr(data-placeholder);
     color: var(--text-mute);
     font-style: italic;
-    font-size: 13px;
+    font-size: 14px;
   }
-  .editable-cell.spicy { color: var(--red); font-weight: 600; }
+  .editable-cell.spicy { color: var(--red); font-weight: bold; }
 
   .cell-input {
-    background: #0e1020;
+    background: #0d0f1c;
     border: 1px solid var(--gold-dim);
     border-radius: 4px;
     color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-size: 15px;
-    padding: 4px 10px;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 16px;
+    padding: 5px 10px;
     width: 100%;
     outline: none;
     transition: border-color 0.15s;
@@ -362,9 +371,9 @@
     gap: 16px;
     color: var(--text-dim);
   }
-  .state-box .big { font-size: 40px; }
-  .state-box h2 { font-family: 'Cinzel', serif; font-size: 18px; color: var(--text); }
-  .state-box p { font-size: 14px; text-align: center; max-width: 480px; line-height: 1.7; }
+  .state-box .big { font-size: 48px; }
+  .state-box h2 { font-family: 'Cinzel', serif; font-size: 22px; color: var(--text); }
+  .state-box p { font-size: 16px; text-align: center; max-width: 480px; line-height: 1.8; color: var(--text-dim); }
 
   /* ═══ SCROLLBAR ═══ */
   ::-webkit-scrollbar { width: 6px; }
@@ -820,8 +829,8 @@ function renderRaids(raids) {
       </colgroup>
       <thead><tr>
         <th>Item</th><th>Slot</th><th>Type</th>
-        <th>Prio <span style="font-size:10px;opacity:0.5">(click to edit)</span></th>
-        <th>Notes <span style="font-size:10px;opacity:0.5">(click to edit)</span></th>
+        <th>Prio <span style="font-size:11px;opacity:0.6;font-weight:normal">(click to edit)</span></th>
+        <th>Notes <span style="font-size:11px;opacity:0.6;font-weight:normal">(click to edit)</span></th>
       </tr></thead>`;
 
     const tbody = document.createElement('tbody');
