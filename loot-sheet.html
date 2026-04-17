@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COAL — Phase 2 Loot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #09090d;
+    --bg2:       #0d0e16;
+    --bg3:       #12131d;
+    --bg4:       #0a0b13;
+    --border:    #1e2138;
+    --border2:   #262840;
+    --gold:      #c8a84b;
+    --gold-dim:  #7a6325;
+    --epic:      #b060f0;
+    --text:      #d4d8f0;
+    --text-dim:  #7880a8;
+    --text-mute: #363a56;
+    --green:     #2ec98a;
+    --red:       #e84040;
+    --hydross:   #4a8ee8;
+    --lurker:    #2ec98a;
+    --leotheras: #e84040;
+    --fathom:    #a855f7;
+    --morogrim:  #20c0a0;
+    --vashj:     #e8c040;
+    --ssctrash:  #607080;
+    --alar:      #f08030;
+    --voidreaver:#9060d0;
+    --solarian:  #30d0c0;
+    --kaelthas:  #d4b020;
+    --tktrash:   #607080;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse 70% 35% at 50% -5%, rgba(200,168,75,0.05) 0%, transparent 60%);
+  }
+
+  /* ═══ SETUP BANNER ═══ */
+  #setup-banner {
+    background: #1a1200;
+    border-bottom: 1px solid var(--gold-dim);
+    padding: 14px 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  #setup-banner.hidden { display: none; }
+  .setup-label {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .setup-hint {
+    font-size: 13px;
+    color: var(--text-dim);
+    flex: 1;
+    min-width: 200px;
+  }
+  #script-url-input {
+    background: #0a0b13;
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    width: 480px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #script-url-input:focus { border-color: var(--gold); }
+  .btn-gold {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-gold:hover { background: #3a2800; }
+  .btn-small {
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text-dim);
+    font-family: 'Barlow', sans-serif;
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-small:hover { border-color: var(--text-dim); color: var(--text); }
+
+  /* ═══ HEADER ═══ */
+  .topbar {
+    padding: 30px 48px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .guild-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .page-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 22px;
+  }
+  .page-title span { color: var(--text-dim); font-weight: 400; font-size: 20px; }
+
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .sync-status {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .sync-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text-mute);
+    transition: background 0.3s;
+  }
+  .sync-dot.ok    { background: var(--green); }
+  .sync-dot.error { background: var(--red); }
+  .sync-dot.spin  { background: var(--gold); animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ═══ TABS ═══ */
+  .tabs { display: flex; gap: 3px; }
+  .tab {
+    padding: 11px 28px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.15s;
+    color: var(--text-dim);
+    background: transparent;
+    position: relative;
+    bottom: -1px;
+  }
+  .tab:hover { color: var(--text); background: var(--bg2); }
+  .tab.active { color: var(--gold); background: var(--bg2); border-color: var(--border); border-bottom-color: var(--bg2); }
+  .tab[data-tab="caster"] { display: none; }
+  .tab[data-tab="tank"]   { display: none; }
+
+  /* ═══ CONTENT ═══ */
+  .content { padding: 36px 48px 72px; background: var(--bg2); }
+  .raid-section { display: none; }
+  .raid-section.active { display: block; }
+
+  .raid-title {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .raid-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); }
+
+  /* ═══ TABLE ═══ */
+  .loot-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .loot-table col.c-item  { width: 34%; }
+  .loot-table col.c-slot  { width: 10%; }
+  .loot-table col.c-type  { width: 11%; }
+  .loot-table col.c-prio  { width: 13%; }
+  .loot-table col.c-notes { width: 32%; }
+
+  thead tr th {
+    background: var(--bg4);
+    padding: 11px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-mute);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* Boss header rows */
+  tr.boss-row { cursor: pointer; user-select: none; }
+  tr.boss-row > td {
+    background: var(--bg3);
+    padding: 0;
+    border-top: 2px solid var(--border);
+    border-bottom: 1px solid var(--border2);
+  }
+  tr.boss-row > td:first-child { border-left: 4px solid var(--ac, var(--border)); }
+
+  .boss-inner {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    gap: 14px;
+  }
+  .boss-inner:hover { background: rgba(255,255,255,0.02); }
+  .boss-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .boss-label {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .boss-count {
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--bg);
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    margin-right: 6px;
+  }
+  .chevron { font-size: 10px; color: var(--text-mute); transition: transform 0.18s; }
+  tr.boss-row.collapsed .chevron { transform: rotate(-90deg); }
+
+  /* Item rows */
+  tr.item-row > td {
+    padding: 11px 20px;
+    border-bottom: 1px solid #10111a;
+    vertical-align: middle;
+  }
+  tr.item-row > td:first-child { border-left: 4px solid var(--ac, var(--border)); }
+  tr.item-row:last-child > td { border-bottom: none; }
+  tr.item-row:hover > td { background: rgba(255,255,255,0.022); }
+  tr.item-row.hidden { display: none; }
+
+  /* Item link */
+  a.item-link {
+    color: var(--epic);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 16px;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.1s;
+  }
+  a.item-link:hover { color: #d08aff; text-decoration: underline; }
+
+  .c-slot-val, .c-type-val { font-size: 15px; color: var(--text-dim); }
+  .dash { color: var(--text-mute); font-size: 14px; }
+
+  /* ═══ EDITABLE CELLS ═══ */
+  .editable-cell {
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 3px 6px;
+    margin: -3px -6px;
+    transition: background 0.12s;
+    font-size: 15px;
+    color: var(--text-dim);
+    display: inline-block;
+    min-width: 60px;
+    min-height: 22px;
+  }
+  .editable-cell:hover {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+  }
+  .editable-cell.empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-mute);
+    font-style: italic;
+    font-size: 13px;
+  }
+  .editable-cell.spicy { color: var(--red); font-weight: 600; }
+
+  .cell-input {
+    background: #0e1020;
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    padding: 4px 10px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .cell-input:focus { border-color: var(--gold); }
+
+  /* save indicator */
+  .saving-spin {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ═══ LOADING / ERROR STATES ═══ */
+  .state-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--text-dim);
+  }
+  .state-box .big { font-size: 40px; }
+  .state-box h2 { font-family: 'Cinzel', serif; font-size: 18px; color: var(--text); }
+  .state-box p { font-size: 14px; text-align: center; max-width: 480px; line-height: 1.7; }
+
+  /* ═══ SCROLLBAR ═══ */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ SETUP BANNER ═══ -->
+<div id="setup-banner">
+  <div class="setup-label">⚙ Connect Sheet</div>
+  <div class="setup-hint">Paste your Apps Script web app URL to sync live data from Google Sheets.</div>
+  <input id="script-url-input" type="text" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" spellcheck="false">
+  <button class="btn-gold" onclick="saveAndConnect()">Connect</button>
+  <button class="btn-small" onclick="dismissSetup()">Dismiss</button>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<div class="topbar">
+  <div>
+    <div class="guild-name">COAL — Phase 2</div>
+    <div class="page-title" id="page-title">Physical Loot <span id="title-sub">// SSC &amp; TK</span></div>
+  </div>
+  <div class="header-right">
+    <div class="sync-status">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-label">Not connected</span>
+      <button class="btn-small" onclick="loadData()" style="margin-left:4px">↻ Refresh</button>
+      <button class="btn-small" onclick="showSetup()">⚙</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="physical" onclick="switchTab('physical',this)">Physical</div>
+      <div class="tab" data-tab="caster" onclick="switchTab('caster',this)">Caster / Healer</div>
+      <div class="tab" data-tab="tank" onclick="switchTab('tank',this)">Tank</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONTENT ═══ -->
+<div class="content" id="main-content">
+  <div class="state-box" id="idle-state">
+    <div class="big">🔗</div>
+    <h2>Connect Your Sheet</h2>
+    <p>Paste your Google Apps Script deployment URL in the banner above to load live loot data. See the included <code>Code.gs</code> file for setup instructions.</p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════
+const WOWHEAD = 'https://www.wowhead.com/tbc/';
+
+// Item name → wowhead item ID map (from our research)
+const ITEM_IDS = {
+  // SSC Hydross
+  "Band of Vile Aggression": 33055,
+  "Ring of Lethality": 30052,
+  "Scarab of Displacement": 30629,
+  "Shoulderpads of the Stranger": 30055,
+  // SSC Lurker
+  "Mallet of the Tides": 30058,
+  "The Seal of Danzalar": 33054,
+  // SSC Leotheras
+  "Fang of the Leviathan": 30095,
+  "Girdle of the Invulnerable": 30096,
+  "Tsunami Talisman": 30627,
+  // SSC Fathom-Lord
+  "Bloodsea Brigand's Vest": 30101,
+  "Frayed Tether of the Drowned": 30099,
+  // SSC Morogrim
+  "Ring of Sundered Souls": 30083,
+  "Razor-Scale Battlecloak": 30098,
+  // SSC Lady Vashj
+  "Belt of One-Hundred Deaths": 30106,
+  "Fang of Vashj": 30103,
+  "Serpent Spine Longbow": 30105,
+  // SSC Trash
+  "Spyglass of the Hidden Fleet": 30620,
+  // SSC Caster/Healer (Hydross)
+  "Boots of the Shifting Nightmare": 30050,
+  "Brighthelm of Justice": 30048,
+  "Fathomstone": 30049,
+  "Idol of the Crescent Goddess": 30051,
+  "Living Root of the Wildheart": 30664,
+  "Robe of Hateful Echoes": 30056,
+  "Wraps of Purification": 32516,
+  // Lurker
+  "Cord of Screaming Terrors": 30064,
+  "Earring of Soulful Meditation": 30665,
+  "Glowing Breastplate of Truth": 30065,
+  "Grove-Bands of Remulos": 30062,
+  "Libram of Absolute Truth": 30063,
+  "Tempest-Strider Boots": 30066,
+  "Velvet Boots of the Guardian": 30067,
+  // Leotheras
+  "Coral-Barbed Shoulderpads": 30097,
+  "Orca-Hide Boots": 30092,
+  // Fathom-Lord
+  "Fathom-Brooch of the Tidewalker": 30663,
+  "Sextant of Unstable Currents": 30626,
+  "Soul-Strider Boots": 30100,
+  // Morogrim
+  "Band of the Vigilant": 33058,
+  "Gnarled Chestpiece of the Ancients": 30075,
+  "Illidari Shoulderpads": 30079,
+  "Luminescent Rod of the Naaru": 30080,
+  "Pauldrons of the Argent Sentinel": 30084,
+  "Pendant of the Lost Ages": 30008,
+  "Serpent-Coil Braid": 30720,
+  // Lady Vashj
+  "Cobra-Lash Boots": 30104,
+  "Coral Band of the Revived": 30110,
+  "Glorious Gauntlets of Crestfall": 30112,
+  "Krakken-Heart Breastplate": 30102,
+  "Lightfathom Scepter": 30108,
+  "Ring of Endless Coils": 30109,
+  "Runetotem's Mantle": 30111,
+  "Vestments of the Sea-Witch": 30107,
+  // SSC Trash caster
+  "Blackfathom Warbands": 30047,
+  "Boots of Courage Unending": 30027,
+  "Totem of the Maelstrom": 30023,
+  // TK Al'ar
+  "Arcanite Steam-Pistol": 29949,
+  "Band of Al'ar": 29922,
+  "Claw of the Phoenix": 29948,
+  "Fire Crest Breastplate": 29921,
+  "Gloves of the Searing Grip": 29947,
+  "Mindstorm Wristbands": 29918,
+  "Netherbane": 29924,
+  "Phoenix-Ring of Rebirth": 29920,
+  "Phoenix-Wing Cloak": 29925,
+  "Talon of Al'ar": 30448,
+  "Talon of the Phoenix": 32944,
+  "Talisman of the Sun King": 29923,
+  "Tome of Fiery Redemption": 30447,
+  // TK Void Reaver
+  "Cowl of the Grand Engineer": 29986,
+  "Fel Reaver's Piston": 30619,
+  "Fel-Steel Warhelm": 29983,
+  "Girdle of Zaetar": 29984,
+  "Void Reaver Greaves": 29985,
+  "Warp-Spring Coil": 30450,
+  "Wristguards of Determination": 32515,
+  // TK Solarian
+  "Boots of the Resilient": 32267,
+  "Ethereum Life-Staff": 29981,
+  "Girdle of the Righteous Path": 29965,
+  "Greaves of the Bloodwarder": 29950,
+  "Heartrazor": 29962,
+  "Solarian's Sapphire": 30446,
+  "Star-Soul Breeches": 29977,
+  "Star-Strider Boots": 29951,
+  "Trousers of the Astromancer": 29972,
+  "Vambraces of Ending": 29966,
+  "Void Star Talisman": 30449,
+  "Wand of the Forgotten Star": 29982,
+  "Worldstorm Gauntlets": 29976,
+  // TK Kael'thas
+  "Band of the Ranger-General": 29997,
+  "Crown of the Sun": 29990,
+  "Gauntlets of the Sun King": 29987,
+  "Leggings of Murderous Intent": 29995,
+  "Lord Sanguinar's Claim": 30018,
+  "Rod of the Sun King": 29996,
+  "Royal Cloak of the Sunstriders": 29992,
+  "Royal Gauntlets of Silvermoon": 29998,
+  "Sunhawk Leggings": 29991,
+  "Sunshower Light Cloak": 29989,
+  "Thalassian Wildercloak": 29994,
+  "The Darkener's Grasp": 30007,
+  "The Nexus Key": 29988,
+  "The Sun King's Talisman": 30015,
+  "Telonicus' Pendant of Mayhem": 30017,
+  "Twinblade of the Phoenix": 29993,
+  // TK Trash
+  "Bands of the Celestial Archer": 30026,
+  "Bark-Gloves of Ancient Wisdom": 30029,
+  "Fire-Cord of the Magus": 30020,
+  "Girdle of Fallen Stars": 30030,
+  "Mantle of the Elven Kings": 30024,
+  "Seventh Ring of the Tirisfalen": 30028,
+};
+
+// Boss → CSS color variable
+const BOSS_COLORS = {
+  "Hydross the Unstable":      "var(--hydross)",
+  "The Lurker Below":          "var(--lurker)",
+  "Leotheras the Blind":       "var(--leotheras)",
+  "Fathom-Lord Karathress":    "var(--fathom)",
+  "Fathom-Lord":               "var(--fathom)",
+  "Morogrim Tidewalker":       "var(--morogrim)",
+  "Lady Vashj":                "var(--vashj)",
+  "Trash":                     "var(--ssctrash)",
+  "Al'ar":                     "var(--alar)",
+  "Void Reaver":               "var(--voidreaver)",
+  "Solarion":                  "var(--solarian)",
+  "High Astromancer Solarian": "var(--solarian)",
+  "Kael'thas":                 "var(--kaelthas)",
+  "Kael'Thas":                 "var(--kaelthas)",
+};
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let scriptUrl     = localStorage.getItem('coalScriptUrl') || '';
+let currentSheet  = 'Physical Loot';
+let activeTab     = 'physical';
+let pendingSave   = null;
+
+const TAB_SHEETS = {
+  physical: 'Physical Loot',
+  caster:   'Caster/Healer Loot',
+  tank:     'Tank Loot',
+};
+
+// ═══════════════════════════════════════════════
+// SETUP
+// ═══════════════════════════════════════════════
+function init() {
+  const input = document.getElementById('script-url-input');
+  if (scriptUrl) {
+    input.value = scriptUrl;
+    document.getElementById('setup-banner').classList.add('hidden');
+    loadData();
+  }
+}
+
+function saveAndConnect() {
+  const val = document.getElementById('script-url-input').value.trim();
+  if (!val.startsWith('https://script.google.com')) {
+    alert('That doesn\'t look like a valid Apps Script URL. It should start with https://script.google.com/macros/s/');
+    return;
+  }
+  scriptUrl = val;
+  localStorage.setItem('coalScriptUrl', scriptUrl);
+  document.getElementById('setup-banner').classList.add('hidden');
+  loadData();
+}
+
+function dismissSetup() {
+  document.getElementById('setup-banner').classList.add('hidden');
+}
+
+function showSetup() {
+  document.getElementById('script-url-input').value = scriptUrl;
+  document.getElementById('setup-banner').classList.remove('hidden');
+}
+
+// ═══════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════
+function switchTab(tabKey, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  activeTab    = tabKey;
+  currentSheet = TAB_SHEETS[tabKey];
+  loadData();
+}
+
+// ═══════════════════════════════════════════════
+// DATA LOADING
+// ═══════════════════════════════════════════════
+function setSyncStatus(state, label) {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot ' + state;
+  document.getElementById('sync-label').textContent = label;
+}
+
+async function loadData() {
+  if (!scriptUrl) {
+    renderIdle();
+    return;
+  }
+
+  setSyncStatus('spin', 'Loading…');
+  renderLoading();
+
+  try {
+    const url = `${scriptUrl}?sheet=${encodeURIComponent(currentSheet)}&_=${Date.now()}`;
+    const res = await fetch(url, { redirect: 'follow' });
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
+
+    setSyncStatus('ok', 'Synced ' + new Date().toLocaleTimeString());
+    renderRaids(data.raids || []);
+
+    // Show extra tabs now that we're connected
+    document.querySelectorAll('.tab[data-tab="caster"], .tab[data-tab="tank"]').forEach(t => {
+      t.style.display = '';
+    });
+
+  } catch (err) {
+    setSyncStatus('error', 'Error');
+    renderError(err.message);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// SAVING
+// ═══════════════════════════════════════════════
+async function saveCell(row, col, value, indicator) {
+  if (!scriptUrl) return;
+  if (indicator) indicator.innerHTML = '<span class="saving-spin"></span>';
+
+  try {
+    await fetch(scriptUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      body: JSON.stringify({ sheet: currentSheet, row, col, value }),
+    });
+    setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString());
+  } catch (err) {
+    setSyncStatus('error', 'Save failed');
+    console.error(err);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// EDITABLE CELL
+// ═══════════════════════════════════════════════
+function makeEditable(td, item, colKey, colNum, placeholder) {
+  const value = item[colKey] || '';
+  const span  = document.createElement('span');
+  span.className = 'editable-cell' + (value ? '' : ' empty') + (item.notes === 'Fuck you, Silent' && colKey === 'notes' ? ' spicy' : '');
+  span.setAttribute('data-placeholder', placeholder);
+  span.textContent = value;
+
+  span.addEventListener('click', function(e) {
+    e.stopPropagation();
+    startEdit(td, span, item, colKey, colNum, placeholder);
+  });
+
+  td.appendChild(span);
+}
+
+function startEdit(td, span, item, colKey, colNum, placeholder) {
+  const current = item[colKey] || '';
+  const input   = document.createElement('input');
+  input.className   = 'cell-input';
+  input.type        = 'text';
+  input.value       = current;
+  input.placeholder = placeholder;
+
+  td.replaceChild(input, span);
+  input.focus();
+  input.select();
+
+  function commit() {
+    const newVal = input.value.trim();
+    item[colKey] = newVal;
+
+    // Rebuild the span
+    const newSpan = document.createElement('span');
+    newSpan.className = 'editable-cell' + (newVal ? '' : ' empty') + (newVal === 'Fuck you, Silent' && colKey === 'notes' ? ' spicy' : '');
+    newSpan.setAttribute('data-placeholder', placeholder);
+    newSpan.textContent = newVal;
+    newSpan.addEventListener('click', function(e) {
+      e.stopPropagation();
+      startEdit(td, newSpan, item, colKey, colNum, placeholder);
+    });
+
+    td.replaceChild(newSpan, input);
+
+    if (newVal !== current) {
+      saveCell(item.row, colNum, newVal, td);
+    }
+  }
+
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter')  { e.preventDefault(); commit(); }
+    if (e.key === 'Escape') { td.replaceChild(span, input); }
+  });
+  input.addEventListener('blur', commit);
+}
+
+// ═══════════════════════════════════════════════
+// RENDERING
+// ═══════════════════════════════════════════════
+function renderIdle() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="state-box" id="idle-state">
+      <div class="big">🔗</div>
+      <h2>Connect Your Sheet</h2>
+      <p>Paste your Google Apps Script deployment URL in the banner above. See the included <code>Code.gs</code> file for setup instructions.</p>
+    </div>`;
+}
+
+function renderLoading() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="state-box">
+      <div class="big">⏳</div>
+      <h2>Loading…</h2>
+      <p>Fetching data from Google Sheets.</p>
+    </div>`;
+}
+
+function renderError(msg) {
+  document.getElementById('main-content').innerHTML = `
+    <div class="state-box">
+      <div class="big">⚠️</div>
+      <h2>Could Not Load Data</h2>
+      <p>${msg}</p>
+      <p style="margin-top:12px;font-size:13px;color:var(--text-mute)">
+        Make sure your Apps Script is deployed as <strong style="color:var(--text-dim)">Execute as: Me</strong> 
+        and <strong style="color:var(--text-dim)">Who has access: Anyone</strong>.
+      </p>
+      <button class="btn-gold" onclick="loadData()" style="margin-top:16px">↻ Retry</button>
+    </div>`;
+}
+
+function renderRaids(raids) {
+  if (!raids || raids.length === 0) {
+    document.getElementById('main-content').innerHTML = `
+      <div class="state-box">
+        <div class="big">📭</div>
+        <h2>No Data Found</h2>
+        <p>The sheet returned no raids. Check that the sheet name matches and the column layout is correct.</p>
+      </div>`;
+    return;
+  }
+
+  const container = document.getElementById('main-content');
+  container.innerHTML = '';
+
+  raids.forEach(function(raid, ri) {
+    const section = document.createElement('div');
+    section.className = 'raid-section' + (ri === 0 ? ' active' : '');
+    section.id = 'raid-' + ri;
+
+    const title = document.createElement('div');
+    title.className = 'raid-title';
+    title.textContent = raid.name;
+    section.appendChild(title);
+
+    // Build one unified table per raid
+    const table = document.createElement('table');
+    table.className = 'loot-table';
+    table.innerHTML = `
+      <colgroup>
+        <col class="c-item"><col class="c-slot"><col class="c-type"><col class="c-prio"><col class="c-notes">
+      </colgroup>
+      <thead><tr>
+        <th>Item</th><th>Slot</th><th>Type</th>
+        <th>Prio <span style="font-size:10px;opacity:0.5">(click to edit)</span></th>
+        <th>Notes <span style="font-size:10px;opacity:0.5">(click to edit)</span></th>
+      </tr></thead>`;
+
+    const tbody = document.createElement('tbody');
+
+    (raid.bosses || []).forEach(function(boss) {
+      const color = BOSS_COLORS[boss.name] || 'var(--ssctrash)';
+      const count = boss.items ? boss.items.length : 0;
+
+      // Boss header row
+      const bossRow = document.createElement('tr');
+      bossRow.className = 'boss-row';
+      bossRow.style.setProperty('--ac', color);
+      bossRow.innerHTML = `
+        <td colspan="5">
+          <div class="boss-inner">
+            <div class="boss-dot" style="background:${color}"></div>
+            <div class="boss-label" style="color:${color}">${boss.name}</div>
+            <div class="boss-count">${count} item${count !== 1 ? 's' : ''}</div>
+            <div class="chevron">▼</div>
+          </div>
+        </td>`;
+      bossRow.addEventListener('click', function() { toggleBoss(this); });
+      tbody.appendChild(bossRow);
+
+      // Item rows
+      (boss.items || []).forEach(function(item) {
+        const itemId = ITEM_IDS[item.name];
+        const href   = itemId ? (WOWHEAD + 'item=' + itemId) : ('https://www.wowhead.com/tbc/search?q=' + encodeURIComponent(item.name));
+
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+        tr.style.setProperty('--ac', color);
+
+        // Item name cell
+        const tdItem = document.createElement('td');
+        const a = document.createElement('a');
+        a.className  = 'item-link';
+        a.href       = href;
+        a.target     = '_blank';
+        a.textContent = item.name;
+        tdItem.appendChild(a);
+
+        // Slot cell
+        const tdSlot = document.createElement('td');
+        tdSlot.innerHTML = `<span class="c-slot-val">${item.slot || '<span class="dash">—</span>'}</span>`;
+
+        // Type cell
+        const tdType = document.createElement('td');
+        tdType.innerHTML = `<span class="c-type-val">${item.type || '<span class="dash">—</span>'}</span>`;
+
+        // Prio cell — editable
+        const tdPrio = document.createElement('td');
+        makeEditable(tdPrio, item, 'prio', item.prioCol, 'Add prio…');
+
+        // Notes cell — editable
+        const tdNotes = document.createElement('td');
+        makeEditable(tdNotes, item, 'notes', item.notesCol, 'Add note…');
+
+        tr.appendChild(tdItem);
+        tr.appendChild(tdSlot);
+        tr.appendChild(tdType);
+        tr.appendChild(tdPrio);
+        tr.appendChild(tdNotes);
+        tbody.appendChild(tr);
+      });
+    });
+
+    table.appendChild(tbody);
+    section.appendChild(table);
+    container.appendChild(section);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// COLLAPSE
+// ═══════════════════════════════════════════════
+function toggleBoss(bossRow) {
+  const collapsed = bossRow.classList.toggle('collapsed');
+  let r = bossRow.nextElementSibling;
+  while (r && r.classList.contains('item-row')) {
+    r.classList.toggle('hidden', collapsed);
+    r = r.nextElementSibling;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
