@@ -655,22 +655,29 @@ async function loadData() {
   renderLoading();
 
   try {
-    const url = `${scriptUrl}?sheet=${encodeURIComponent(currentSheet)}&_=${Date.now()}`;
-    const res = await fetch(url, { redirect: 'follow' });
-    const data = await res.json();
+    // Random bust forces a unique URL — no CORS-triggering headers needed
+    const bust = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const url  = `${scriptUrl}?sheet=${encodeURIComponent(currentSheet)}&_=${bust}`;
+    const res  = await fetch(url, { redirect: 'follow' });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+
+    let data;
+    try { data = JSON.parse(text); }
+    catch(e) { throw new Error('Bad response from script — check deployment settings'); }
 
     if (data.error) throw new Error(data.error);
 
     setSyncStatus('ok', 'Synced ' + new Date().toLocaleTimeString());
     renderRaids(data.raids || []);
 
-    // Show extra tabs now that we're connected
     document.querySelectorAll('.tab[data-tab="caster"], .tab[data-tab="tank"]').forEach(t => {
       t.style.display = '';
     });
 
   } catch (err) {
-    setSyncStatus('error', 'Error');
+    setSyncStatus('error', 'Error: ' + err.message);
     renderError(err.message);
   }
 }
@@ -689,17 +696,22 @@ async function saveCell(row, col, value, indicator) {
       row:    row,
       col:    col,
       value:  value,
-      _:      Date.now(),
+      _:      `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     });
     const res  = await fetch(`${scriptUrl}?${params}`, { redirect: 'follow' });
-    const data = await res.json();
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch(e) { throw new Error('Bad response — check Apps Script deployment'); }
 
     if (data.error) throw new Error(data.error);
     setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString());
 
   } catch (err) {
     setSyncStatus('error', 'Save failed: ' + err.message);
-    console.error(err);
+    console.error('saveCell error:', err);
   }
 }
 
