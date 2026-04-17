@@ -745,11 +745,15 @@ function startEdit(td, span, item, colKey, colNum, placeholder) {
   input.focus();
   input.select();
 
+  let committed = false; // guard: prevent blur + Enter both firing commit
+
   function commit() {
+    if (committed) return;
+    committed = true;
+
     const newVal = input.value.trim();
     item[colKey] = newVal;
 
-    // Rebuild the span
     const newSpan = document.createElement('span');
     newSpan.className = 'editable-cell' + (newVal ? '' : ' empty') + (newVal === 'Fuck you, Silent' && colKey === 'notes' ? ' spicy' : '');
     newSpan.setAttribute('data-placeholder', placeholder);
@@ -766,9 +770,15 @@ function startEdit(td, span, item, colKey, colNum, placeholder) {
     }
   }
 
+  function cancel() {
+    if (committed) return;
+    committed = true;
+    td.replaceChild(span, input);
+  }
+
   input.addEventListener('keydown', function(e) {
     if (e.key === 'Enter')  { e.preventDefault(); commit(); }
-    if (e.key === 'Escape') { td.replaceChild(span, input); }
+    if (e.key === 'Escape') { cancel(); }
   });
   input.addEventListener('blur', commit);
 }
