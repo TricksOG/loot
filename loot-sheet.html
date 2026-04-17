@@ -667,21 +667,29 @@ async function loadData() {
 }
 
 // ═══════════════════════════════════════════════
-// SAVING
+// SAVING — uses GET params to avoid CORS block
 // ═══════════════════════════════════════════════
 async function saveCell(row, col, value, indicator) {
   if (!scriptUrl) return;
   if (indicator) indicator.innerHTML = '<span class="saving-spin"></span>';
 
   try {
-    await fetch(scriptUrl, {
-      method: 'POST',
-      redirect: 'follow',
-      body: JSON.stringify({ sheet: currentSheet, row, col, value }),
+    const params = new URLSearchParams({
+      action: 'write',
+      sheet:  currentSheet,
+      row:    row,
+      col:    col,
+      value:  value,
+      _:      Date.now(),
     });
+    const res  = await fetch(`${scriptUrl}?${params}`, { redirect: 'follow' });
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
     setSyncStatus('ok', 'Saved ' + new Date().toLocaleTimeString());
+
   } catch (err) {
-    setSyncStatus('error', 'Save failed');
+    setSyncStatus('error', 'Save failed: ' + err.message);
     console.error(err);
   }
 }
